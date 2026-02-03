@@ -1,0 +1,24 @@
+﻿@page "/home"
+@attribute [Authorize]
+@using Microsoft.AspNetCore.Authorization
+@using blazor.Auth
+@inject TokenStore TokenStore
+@inject JwtAuthStateProvider AuthProvider
+@inject NavigationManager Nav
+
+<h3>Home</h3>
+
+<button class="btn btn-danger" @onclick="Logout">Logout</button>
+
+<b>aqui:<p>Token: @_token</p></b>
+@code {
+  private async Task Logout()
+  {
+    await TokenStore.RemoveTokenAsync();
+    AuthProvider.NotifyAuthChanged();
+    Nav.NavigateTo("/login", true);
+  }
+  private string? _token;
+  protected override async Task OnInitializedAsync()
+  => _token = await TokenStore.GetTokenAsync();
+}

@@ -1,0 +1,19 @@
+@page "/logout"
+@layout EmptyLayout
+@using blazor.Auth
+@inject TokenStore TokenStore
+@inject JwtAuthStateProvider AuthProvider
+@inject NavigationManager Nav
+
+<p>Saindo...</p>
+
+@code {
+  protected override async Task OnAfterRenderAsync(bool firstRender)
+  {
+    if (!firstRender) return;
+
+    await TokenStore.RemoveTokenAsync();
+    AuthProvider.NotifyAuthChanged();
+    Nav.NavigateTo("/login"); // sem true
+  }
+}

@@ -1,0 +1,13 @@
+@inject NavigationManager Nav
+
+@code {
+    protected override void OnInitialized()
+    {
+        var path = Nav.ToBaseRelativePath(Nav.Uri);
+
+        if (path.StartsWith("login", StringComparison.OrdinalIgnoreCase))
+            return;
+
+        Nav.NavigateTo("/login"); // ✅ sem forceLoad
+    }
+}

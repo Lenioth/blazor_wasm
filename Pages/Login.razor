@@ -1,0 +1,89 @@
+@page "/login"
+@layout EmptyLayout
+
+
+@using System.ComponentModel.DataAnnotations
+@using blazor.Auth
+@inject HttpClient Http
+@inject TokenStore TokenStore
+@inject NavigationManager Nav
+
+@inject blazor.Auth.JwtAuthStateProvider AuthProvider
+
+
+<h3>Login</h3>
+
+<EditForm Model="_model" OnValidSubmit="Entrar">
+  <DataAnnotationsValidator />
+  <ValidationSummary />
+
+  <div style="max-width:360px;">
+    <div class="mb-3">
+      <label>E-mail</label>
+      <InputText class="form-control" @bind-Value="_model.Email" />
+    </div>
+
+    <div class="mb-3">
+      <label>Senha</label>
+      <InputText class="form-control" type="password" @bind-Value="_model.Password" />
+    </div>
+    <div class="text-center">
+      <button class="btn btn-primary" disabled="@_loading">
+        @(_loading ? "Entrando..." : "Entrar")
+      </button>
+    </div>
+    @if (!string.IsNullOrWhiteSpace(_error))
+    {
+      <div class="text-danger mt-2">@_error</div>
+    }
+  </div>
+</EditForm>
+
+@code {
+  private readonly LoginModel _model = new();
+  private bool _loading;
+  private string? _error;
+
+  public class LoginModel
+  {
+    [Required, EmailAddress]
+    public string Email { get; set; } = "";
+
+    [Required, MinLength(6)]
+    public string Password { get; set; } = "";
+  }
+
+  private sealed class LoginResponse
+  {
+    public string Token { get; set; } = "";
+  }
+
+  private async Task Entrar()
+  {
+    _error = null;
+    _loading = true;
+
+    try
+    {
+      // ✅ login fixo
+      if (_model.Email == "admin@teste.com" && _model.Password == "123456")
+      {
+        await TokenStore.SetTokenAsync("TOKEN_FIXO_AQUI");
+        AuthProvider.NotifyAuthChanged();
+        Nav.NavigateTo("/home"); // sem true
+
+        return;
+      }
+
+      _error = "Usuário inválido";
+    }
+    catch
+    {
+      _error = "Erro inesperado.";
+    }
+    finally
+    {
+      _loading = false;
+    }
+  }
+}
